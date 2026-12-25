@@ -1,0 +1,32 @@
+# Versionar somente os arquivos públicos de origem e estas regras.
+# A lista restrita também exclui backups, instruções, relatórios,
+# credenciais, arquivos .env, temporários e materiais originais.
+*
+!/.gitignore
+!/index.html
+!/estilo.css
+!/app.js
+!/config.js
+!/robots.txt
+
+!/assets/
+!/assets/favicon.svg
+!/assets/noise.svg
+!/assets/alexandre/
+!/assets/alexandre/foto-sobre-mim.jpg
+!/assets/alexandre/logo-ax.webp
+!/assets/alexandre/logo-ax-141.webp
+!/assets/alexandre/logo-ax-282.webp
+!/assets/alexandre/logo-ax-321.webp
+
+!/assets/frames/
+!/assets/frames/sites-responsivos/
+!/assets/frames/sistemas-java/
+!/assets/frames/*/desktop/
+!/assets/frames/*/mobile/
+!/assets/frames/*/tablet-horizontal/
+!/assets/frames/*/tablet-vertical/
+!/assets/frames/*/*/f_[0-9][0-9][0-9][0-9].webp
+
+# Cópia local para hospedagem, sem duplicar o conteúdo no Git.
+/dist/

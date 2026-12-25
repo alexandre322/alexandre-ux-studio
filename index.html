@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Desenvolvimento de sites responsivos e cinematográficos com design personalizado, animações avançadas e experiências digitais.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#0b0812">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Alexandre UX Studio | Sites Responsivos e Cinematográficos">
+  <meta property="og:description" content="Desenvolvimento de sites responsivos e cinematográficos com design personalizado, animações avançadas e experiências digitais.">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="Alexandre UX Studio">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Alexandre UX Studio | Sites Responsivos e Cinematográficos</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="estilo.css">
+  <script src="config.js" defer></script>
+  <script src="app.js" defer></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "Alexandre UX Studio",
+    "description": "Desenvolvimento de sites responsivos e cinematográficos com design personalizado, animações avançadas e experiências digitais.",
+    "areaServed": "Brasil",
+    "hasOfferCatalog": {
+      "@type": "OfferCatalog",
+      "name": "Serviços de Design e Desenvolvimento",
+      "itemListElement": [
+        {
+          "@type": "Offer",
+          "itemOffered": {
+            "@type": "Service",
+            "serviceType": "Sites institucionais responsivos",
+            "name": "Site institucional responsivo",
+            "description": "Sites profissionais, responsivos, acessíveis e funcionais para apresentar sua empresa na internet."
+          }
+        },
+        {
+          "@type": "Offer",
+          "itemOffered": {
+            "@type": "Service",
+            "serviceType": "Sites cinematográficos",
+            "name": "Site cinematográfico — Essencial",
+            "description": "Experiências interativas com animações avançadas e movimento sincronizado com a rolagem."
+          }
+        },
+        {
+          "@type": "Offer",
+          "itemOffered": {
+            "@type": "Service",
+            "serviceType": "Sites cinematográficos",
+            "name": "Site cinematográfico — Premium",
+            "description": "Narrativa visual imersiva com direção de arte e storytelling cinematográfico."
+          }
+        }
+      ]
+    }
+  }
+  </script>
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+  <header class="header-flutuante">
+    <div class="header-contem contem">
+      <a href="#inicio" class="marca" aria-label="Alexandre UX Studio, início"><img src="assets/alexandre/logo-ax.webp" srcset="assets/alexandre/logo-ax-141.webp 141w, assets/alexandre/logo-ax.webp 162w, assets/alexandre/logo-ax-282.webp 282w, assets/alexandre/logo-ax-321.webp 321w" sizes="(max-width: 350px) 40vw, (max-width: 768px) 140px, 160px" width="162" height="54" alt="Alexandre UX Studio"></a>
+      <button class="menu-botao" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+      <nav class="menu" id="menu" aria-label="Navegação principal">
+        <a href="#inicio">Início</a>
+        <a href="#servicos">Soluções</a>
+        <a href="#processo">Processo</a>
+        <a href="#sobre">Sobre</a>
+        <a href="#contato" class="botao botao--header" data-resetar="true">Iniciar projeto</a>
+      </nav>
+    </div>
+  </header>
+  <main id="conteudo">
+    <section class="filme" id="inicio" aria-label="Experiência cinematográfica Alexandre UX Studio">
+      <div class="filme-palco">
+        <picture class="filme-poster">
+          <source media="(max-width: 600px)" srcset="assets/frames/sites-responsivos/mobile/f_0001.webp">
+          <source media="(max-width: 1199px) and (orientation: portrait)" srcset="assets/frames/sites-responsivos/tablet-vertical/f_0001.webp">
+          <source media="(max-width: 1199px) and (orientation: landscape)" srcset="assets/frames/sites-responsivos/tablet-horizontal/f_0001.webp">
+          <img src="assets/frames/sites-responsivos/desktop/f_0001.webp" alt="" fetchpriority="high" decoding="async">
+        </picture>
+        <canvas class="filme-canvas" aria-hidden="true"></canvas>
+        <div class="filme-camada" aria-hidden="true"></div>
+        <div class="filme-vinheta" aria-hidden="true"></div>
+        <div class="filme-vinheta-lateral filme-vinheta-lateral-esquerda" aria-hidden="true"></div>
+        <div class="filme-vinheta-lateral filme-vinheta-lateral-direita" aria-hidden="true"></div>
+        <div class="filme-grao" aria-hidden="true"></div>
+        <div class="filme-capitulos">
+          <div class="filme-capitulo" data-capitulo="0" id="capitulo-1">
+            <div class="filme-capitulo-conteudo filme-layout-inicio">
+              <p class="filme-rotulo"><span class="filme-numero">01</span><span class="filme-linha"></span>Abertura</p>
+              <h1 class="filme-titulo"><span class="filme-titulo-linha filme-titulo-linha-1">Além do design.</span><span class="filme-titulo-linha filme-titulo-linha-2">Experiências digitais em movimento.</span></h1>
+            </div>
+          </div>
+          <div class="filme-capitulo" data-capitulo="1" id="capitulo-2">
+            <div class="filme-capitulo-conteudo filme-layout-esquerda">
+              <p class="filme-rotulo"><span class="filme-numero">02</span><span class="filme-linha"></span>Responsividade</p>
+              <h2 class="filme-titulo"><span class="filme-titulo-linha filme-titulo-linha-1">Uma experiência.</span><span class="filme-titulo-linha filme-titulo-linha-2">Todas as telas.</span></h2>
+              <p class="filme-subtitulo">Sites responsivos pensados para cada dispositivo.</p>
+            </div>
+          </div>
+          <div class="filme-capitulo" data-capitulo="2" id="capitulo-3">
+            <div class="filme-capitulo-conteudo filme-layout-esquerda">
+              <p class="filme-rotulo"><span class="filme-numero">03</span><span class="filme-linha"></span>Cinematográfico</p>
+              <h2 class="filme-titulo"><span class="filme-titulo-linha filme-titulo-linha-1">Sites que</span><span class="filme-titulo-linha filme-titulo-linha-2">ganham vida.</span></h2>
+              <p class="filme-subtitulo">Uma combinação de design, tecnologia e cinema.</p>
+            </div>
+          </div>
+          <div class="filme-capitulo" data-capitulo="3" id="capitulo-4">
+            <div class="filme-capitulo-conteudo filme-layout-esquerda">
+              <p class="filme-rotulo"><span class="filme-numero">04</span><span class="filme-linha"></span>Java</p>
+              <h2 class="filme-titulo"><span class="filme-titulo-linha filme-titulo-linha-1">Do design</span><span class="filme-titulo-linha filme-titulo-linha-2">à lógica.</span></h2>
+              <p class="filme-subtitulo filme-subtitulo-roxo">Desenvolvimento de sistemas em Java — em formação.</p>
+            </div>
+          </div>
+          <div class="filme-capitulo" data-capitulo="4" id="capitulo-5">
+            <div class="filme-capitulo-conteudo filme-layout-esquerda">
+              <p class="filme-rotulo"><span class="filme-numero">05</span><span class="filme-linha"></span>Studio</p>
+              <h2 class="filme-titulo filme-titulo-final"><span class="filme-titulo-linha filme-titulo-linha-1">Transforme sua</span><span class="filme-titulo-linha filme-titulo-linha-2">presença digital.</span></h2>
+              <div class="filme-acoes">
+                <a class="botao botao-hero" href="#servicos">Conhecer soluções</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <nav class="filme-trilho" aria-label="Capítulos do filme">
+          <ol class="filme-trilho-lista">
+            <li data-trilho-item data-ativo="true"><span class="filme-trilho-num">01</span>Início</li>
+            <li data-trilho-item><span class="filme-trilho-num">02</span>Telas</li>
+            <li data-trilho-item><span class="filme-trilho-num">03</span>Cinema</li>
+            <li data-trilho-item><span class="filme-trilho-num">04</span>Java</li>
+            <li data-trilho-item><span class="filme-trilho-num">05</span>Studio</li>
+          </ol>
+          <span class="filme-trilho-linha"><span class="filme-trilho-preenchimento"></span></span>
+        </nav>
+        <div class="filme-dica" aria-hidden="true">
+          <span>Role para explorar</span>
+          <span class="filme-dica-linha"><span class="filme-dica-barra"></span></span>
+        </div>
+        <div class="filme-carregando" role="status" aria-live="polite">
+          <span>Carregando <span class="filme-carregando-pct">00</span>%</span>
+          <span class="filme-carregando-barra"><span class="filme-carregando-preenchimento"></span></span>
+        </div>
+      </div>
+    </section>
+    <section id="servicos" class="secao" aria-labelledby="titulo-servicos">
+      <div class="contem">
+        <div class="cabeca-secao"><h2 id="titulo-servicos">Soluções digitais com <span>propósito.</span></h2><p>Da primeira interação à entrega, cada escolha de design responde a uma necessidade real.</p></div>
+        <div class="servicos-grade">
+          <article class="servico"><h3>Sites institucionais</h3><p>Sites profissionais, responsivos, acessíveis e funcionais, desenvolvidos para apresentar negócios na internet.</p><a href="#institucional" data-servico="institucional">Explorar sites <span aria-hidden="true">↗</span></a></article>
+          <article class="servico"><h3>Cinematográfico — Essencial</h3><p>Sites imersivos com narrativa visual, animações avançadas e movimento sincronizado com a rolagem.</p><a href="#cinematografico" data-servico="cinematografico-essencial">Explorar Essencial <span aria-hidden="true">↗</span></a></article>
+          <article class="servico"><h3>Cinematográfico — Premium</h3><p>Experiências imersivas com direção de arte personalizada, storytelling cinematográfico e sequências de frames avançadas.</p><a href="#cinematografico-premium" data-servico="cinematografico-premium">Explorar Premium <span aria-hidden="true">↗</span></a></article>
+          <article class="servico servico-java"><h3>Sistemas em Java</h3><p>Desenvolvimento de sistemas e aplicações digitais. Especialização em andamento.</p><div class="servico-java-indicador" aria-label="Em breve"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg><span>Em breve</span></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="cine" id="institucional" data-filme="sites-responsivos" aria-labelledby="titulo-sites-institucionais">
+      <div class="cine-palco contem">
+        <div class="cine-texto">
+          <p class="rotulo">Sites institucionais</p>
+          <h2 id="titulo-sites-institucionais">Sua empresa. <span>Em todas as telas.</span></h2>
+          <p class="apoio">Sites profissionais, responsivos, acessíveis e funcionais, desenvolvidos para apresentar negócios na internet.</p>
+          <div class="acoes">
+            <a class="botao" href="#contato" data-servico="institucional">Planejar projeto</a>
+            
+          </div>
+          <p class="momento" aria-hidden="true" data-textos="Desktop: visão ampla|Tablet: enquadramento adaptado|Mobile: conteúdo acessível">Desktop: visão ampla</p>
+        </div>
+        <div class="cine-visual">
+          <figure class="cine-media">
+            <picture class="cine-poster">
+              <source media="(max-width: 600px)" srcset="assets/frames/sites-responsivos/mobile/f_0001.webp">
+              <source media="(max-width: 1199px) and (orientation: portrait)" srcset="assets/frames/sites-responsivos/tablet-vertical/f_0001.webp">
+              <source media="(max-width: 1199px) and (orientation: landscape)" srcset="assets/frames/sites-responsivos/tablet-horizontal/f_0001.webp">
+              <img src="assets/frames/sites-responsivos/desktop/f_0001.webp" alt="" loading="lazy" decoding="async">
+            </picture>
+            <canvas class="cine-canvas" aria-hidden="true"></canvas>
+          </figure>
+          <div class="cine-rodape" aria-hidden="true"><span class="cine-dica">Role para explorar</span><span class="cine-progresso"><span></span></span></div>
+        </div>
+      </div>
+    </section>
+    <section class="cine" id="cinematografico" data-filme="sites-responsivos" aria-labelledby="titulo-sites-cinematograficos">
+      <div class="cine-palco contem">
+        <div class="cine-texto">
+          <p class="rotulo">Sites cinematográficos</p>
+          <h2 id="titulo-sites-cinematograficos">Experiências digitais <span>que ganham vida.</span></h2>
+          <p class="apoio">Sites imersivos com narrativa visual, animações avançadas e movimento sincronizado com a rolagem.</p>
+          <div class="acoes">
+            <a class="botao" href="#contato" data-servico="cinematografico-essencial">Planejar projeto</a>
+            
+          </div>
+          <p class="momento" aria-hidden="true" data-textos="Narrativa visual|Animações avançadas|Movimento sincronizado">Narrativa visual</p>
+        </div>
+        <div class="cine-visual">
+          <figure class="cine-media">
+            <picture class="cine-poster">
+              <source media="(max-width: 600px)" srcset="assets/frames/sites-responsivos/mobile/f_0081.webp">
+              <source media="(max-width: 1199px) and (orientation: portrait)" srcset="assets/frames/sites-responsivos/tablet-vertical/f_0081.webp">
+              <source media="(max-width: 1199px) and (orientation: landscape)" srcset="assets/frames/sites-responsivos/tablet-horizontal/f_0081.webp">
+              <img src="assets/frames/sites-responsivos/desktop/f_0081.webp" alt="" loading="lazy" decoding="async">
+            </picture>
+            <canvas class="cine-canvas" aria-hidden="true"></canvas>
+          </figure>
+          <div class="cine-rodape" aria-hidden="true"><span class="cine-dica">Role para explorar</span><span class="cine-progresso"><span></span></span></div>
+        </div>
+      </div>
+    </section>
+    <section class="cine" id="cinematografico-premium" data-filme="sites-responsivos" aria-labelledby="titulo-sites-cinematograficos-premium">
+      <div class="cine-palco contem">
+        <div class="cine-texto">
+          <p class="rotulo">Site cinematográfico — Premium</p>
+          <h2 id="titulo-sites-cinematograficos-premium">Além das telas. <span>Uma experiência imersiva.</span></h2>
+          <p class="apoio">Experiências digitais de alto impacto, com direção de arte personalizada, narrativa cinematográfica, sequências de frames e transições sincronizadas com a rolagem. Cada detalhe é pensado para envolver o visitante e fortalecer a presença digital da marca.</p>
+          <div class="acoes">
+            <a class="botao" href="#contato" data-servico="cinematografico-premium">Planejar projeto Premium</a>
+          </div>
+          <p class="momento" aria-hidden="true" data-textos="Narrativa cinematográfica imersiva">Narrativa cinematográfica imersiva</p>
+        </div>
+        <div class="cine-visual">
+          <figure class="cine-media">
+            <picture class="cine-poster">
+              <source media="(max-width: 600px)" srcset="assets/frames/sites-responsivos/mobile/f_0121.webp">
+              <source media="(max-width: 1199px) and (orientation: portrait)" srcset="assets/frames/sites-responsivos/tablet-vertical/f_0121.webp">
+              <source media="(max-width: 1199px) and (orientation: landscape)" srcset="assets/frames/sites-responsivos/tablet-horizontal/f_0121.webp">
+              <img src="assets/frames/sites-responsivos/desktop/f_0121.webp" alt="" loading="lazy" decoding="async">
+            </picture>
+            <canvas class="cine-canvas" aria-hidden="true"></canvas>
+          </figure>
+          <div class="cine-rodape" aria-hidden="true"><span class="cine-dica">Role para explorar</span><span class="cine-progresso"><span></span></span></div>
+        </div>
+      </div>
+    </section>
+    <section class="cine" id="java" data-filme="sistemas-java" aria-labelledby="titulo-sistemas-java">
+      <div class="cine-palco contem">
+        <div class="cine-texto">
+          <p class="rotulo">Aplicações em Java</p>
+          <h2 id="titulo-sistemas-java">Do design <span>à lógica.</span></h2>
+          <p class="apoio">Java é a próxima etapa da minha formação prática: estudar aplicações, arquitetura e testes.</p>
+          <div class="acoes">
+            <a class="botao" href="#contato" data-servico="java">Planejar projeto</a>
+            
+          </div>
+          <p class="momento" aria-hidden="true" data-textos="Estudo de lógica e estrutura|Interfaces e comportamento|Evolução contínua">Estudo de lógica e estrutura</p>
+        </div>
+        <div class="cine-visual">
+          <figure class="cine-media">
+            <picture class="cine-poster">
+              <source media="(max-width: 600px)" srcset="assets/frames/sistemas-java/mobile/f_0001.webp">
+              <source media="(max-width: 1199px) and (orientation: portrait)" srcset="assets/frames/sistemas-java/tablet-vertical/f_0001.webp">
+              <source media="(max-width: 1199px) and (orientation: landscape)" srcset="assets/frames/sistemas-java/tablet-horizontal/f_0001.webp">
+              <img src="assets/frames/sistemas-java/desktop/f_0001.webp" alt="" loading="lazy" decoding="async">
+            </picture>
+            <canvas class="cine-canvas" aria-hidden="true"></canvas>
+          </figure>
+          <div class="cine-rodape" aria-hidden="true"><span class="cine-dica">Role para explorar</span><span class="cine-progresso"><span></span></span></div>
+        </div>
+      </div>
+    </section>
+    <section class="secao processo" id="processo" aria-labelledby="titulo-processo">
+      <div class="contem"><div class="cabeca-secao"><h2 id="titulo-processo">Um processo <span>transparente.</span></h2><p>Design, implementação e validação com foco na experiência do usuário.</p></div>
+        <ol class="processo-grade">
+          <li><h3>Entender</h3><p>Objetivo, público, conteúdo e contexto de uso.</p></li>
+          <li><h3>Projetar</h3><p>Hierarquia visual, componentes, grid e protótipos.</p></li>
+          <li><h3>Desenvolver</h3><p>Código, interações e mídia adaptada a cada tela.</p></li>
+          <li><h3>Validar</h3><p>Testes de navegação, responsividade, acessibilidade e publicação.</p></li>
+        </ol>
+      </div>
+    </section>
+    <section class="secao precos" id="precos" aria-labelledby="titulo-precos">
+      <div class="contem">
+        <div class="cabeca-secao">
+          <h2 id="titulo-precos">Investimento <span>transparente.</span></h2>
+          <p>Valores iniciais para projetos profissionais. Cada proposta é personalizada conforme o escopo e as necessidades específicas.</p>
+        </div>
+        <div class="precos-grade">
+          <article class="preco-card">
+            <div class="preco-icone">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="3" y1="9" x2="21" y2="9"></line>
+                <line x1="9" y1="21" x2="9" y2="9"></line>
+              </svg>
+            </div>
+            <h3>Site institucional responsivo</h3>
+            <p class="preco-descricao">Sites profissionais, acessíveis e funcionais para apresentar sua empresa na internet.</p>
+            <div class="preco-valor">
+              <span class="preco-a-partir">A partir de</span>
+              <span class="preco-quantia">R$ 1.500</span>
+            </div>
+            <ul class="preco-itens">
+              <li>Design personalizado</li>
+              <li>Responsividade nos três dispositivos</li>
+              <li>Formulário de contato</li>
+              <li>SEO básico</li>
+              <li>Microinterações</li>
+            </ul>
+            <a href="#contato" class="botao botao-preco" data-servico="institucional">Solicitar orçamento</a>
+          </article>
+          <article class="preco-card preco-card-destaque">
+            <div class="preco-icone">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+            </div>
+            <h3>Site cinematográfico — Essencial</h3>
+            <p class="preco-descricao">Experiências interativas com animações avançadas e movimento sincronizado.</p>
+            <div class="preco-valor">
+              <span class="preco-a-partir">A partir de</span>
+              <span class="preco-quantia">R$ 2.500</span>
+            </div>
+            <ul class="preco-itens">
+              <li>Todas as funcionalidades do institucional</li>
+              <li>Animações avançadas</li>
+              <li>Efeitos parallax e profundidade</li>
+              <li>Transições personalizadas</li>
+              <li>Animações vinculadas à rolagem</li>
+            </ul>
+            <a href="#contato" class="botao botao-preco" data-servico="cinematografico-essencial">Solicitar orçamento</a>
+          </article>
+          <article class="preco-card">
+            <div class="preco-icone">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M23 7l-7 5 7 5V7z"></path>
+                <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+              </svg>
+            </div>
+            <h3>Site cinematográfico — Premium</h3>
+            <p class="preco-descricao">Narrativa visual imersiva com direção de arte e storytelling cinematográfico.</p>
+            <div class="preco-valor">
+              <span class="preco-a-partir">A partir de</span>
+              <span class="preco-quantia">R$ 5.000</span>
+            </div>
+            <ul class="preco-itens">
+              <li>Todas as funcionalidades do Essencial</li>
+              <li>Sequências de frames cinematográficos</li>
+              <li>Storytelling visual em capítulos</li>
+              <li>Direção de arte personalizada</li>
+              <li>Transições cinematográficas imersivas</li>
+              <li>Otimização avançada das animações</li>
+            </ul>
+            <a href="#contato" class="botao botao-preco" data-servico="cinematografico-premium">Solicitar orçamento</a>
+          </article>
+        </div>
+        <div class="precos-nota">
+          <p>Valores iniciais sujeitos ao escopo e à complexidade de cada projeto. Os valores apresentados referem-se ao desenvolvimento do site. Domínio, hospedagem e manutenção são contratados separadamente.</p>
+        </div>
+        <div class="precos-java">
+          <div class="precos-java-conteudo">
+            <div class="precos-java-icone">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <polyline points="16 18 22 12 16 6"></polyline>
+                <polyline points="8 6 2 12 8 18"></polyline>
+              </svg>
+            </div>
+            <div class="precos-java-texto">
+              <h3>Sistemas em Java</h3>
+              <p class="precos-java-status">Em formação — em breve</p>
+              <p>Desenvolvimento de aplicações e sistemas em Java está em fase de estudo e formação prática. Em breve, novas soluções estarão disponíveis.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="secao sobre" id="sobre" aria-labelledby="titulo-sobre">
+      <div class="contem sobre-grade">
+        <figure><img src="assets/alexandre/foto-sobre-mim.jpg" width="1080" height="1350" alt="Foto de apresentação de Alexandre" loading="lazy" decoding="async"></figure>
+        <div><h2 id="titulo-sobre">Design e tecnologia <span>trabalhando juntos.</span></h2><p>Sou Alexandre, com foco em UX/UI Design e desenvolvimento de experiências web responsivas. Busco unir clareza, identidade e usabilidade ao código.</p><p>Meu processo combina princípios de design com ferramentas de desenvolvimento apoiadas por IA, com revisão e testes antes da entrega.</p><a class="botao" href="#contato" data-resetar="true">Planejar projeto</a></div>
+      </div>
+    </section>
+    <section class="secao faq" aria-labelledby="titulo-faq">
+      <div class="contem perguntas-grade"><h2 id="titulo-faq">Antes de começar, <span>vamos esclarecer.</span></h2>
+      <div>
+        <details><summary>O site se adapta a diferentes dispositivos?</summary><p>O layout é preparado para desktop, celular e tablet em ambas as orientações. O conteúdo e a mídia recebem tratamentos específicos, com validação antes da entrega.</p></details>
+        <details><summary>Todo projeto precisa de animação cinematográfica?</summary><p>Não. Usamos movimento quando ele ajuda a comunicar a proposta e mantemos uma apresentação estática para quem prefere menos animação.</p></details>
+        <details><summary>Domínio e hospedagem fazem parte do projeto?</summary><p>A escolha de domínio, hospedagem e os custos associados devem ser definidos separadamente, de acordo com as necessidades do projeto.</p></details>
+        <details><summary>Como funciona a proposta de sistemas em Java?</summary><p>Essa área ainda está em formação prática. Projetos em Java não são apresentados como serviços de produção já validados.</p></details>
+      </div></div>
+    </section>
+    <section class="secao contato" id="contato" aria-labelledby="titulo-contato">
+      <div class="contem contato-grade">
+        <div><h2 id="titulo-contato">Vamos dar forma à <span>sua próxima ideia?</span></h2><p>Escolha o tipo de projeto e descreva o objetivo. Este formulário é uma demonstração local e não envia dados.</p></div>
+        <form class="form" id="briefing">
+          <h3>Planejar um projeto</h3>
+          <label for="tipo">Tipo de projeto</label>
+          <select id="tipo" required><option value="">Selecione uma opção</option><option>Site institucional responsivo</option><option>Site cinematográfico — Essencial</option><option>Site cinematográfico — Premium</option><option>Explorar soluções em Java</option></select>
+          <label for="objetivo">Objetivo do projeto</label>
+          <textarea id="objetivo" rows="4" required maxlength="500" placeholder="Ex.: apresentar um produto ou serviço. Não inclua dados pessoais."></textarea>
+          <button type="submit" class="botao" disabled>Pré-visualizar pedido</button>
+          <p class="form-status" id="form-status" role="status" aria-live="polite">Demonstração — nenhum dado é enviado.</p>
+          <p class="whatsapp-orientacao" id="whatsapp-orientacao" hidden>Clique no botão abaixo para continuar pelo<br>WhatsApp. Sua mensagem estará pronta para envio.</p>
+          <button type="button" class="botao botao-whatsapp" id="whatsapp-form-btn" hidden>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="20" height="20" aria-hidden="true">
+              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+            </svg>
+            Continuar pelo WhatsApp
+          </button>
+          <noscript><p>Ative o JavaScript para pré-visualizar o pedido localmente.</p></noscript>
+        </form>
+      </div>
+    </section>
+  </main>
+  <footer class="rodape"><div class="contem rodape-grade"><a href="#inicio" class="marca"><img src="assets/alexandre/logo-ax.webp" srcset="assets/alexandre/logo-ax-141.webp 141w, assets/alexandre/logo-ax.webp 162w, assets/alexandre/logo-ax-282.webp 282w, assets/alexandre/logo-ax-321.webp 321w" sizes="(max-width: 350px) 40vw, (max-width: 768px) 140px, 160px" width="162" height="54" alt="Alexandre UX"></a><p>© <span data-ano>2026</span> Alexandre UX</p><a href="#inicio">Voltar ao início ↑</a></div></footer>
+  <a class="whatsapp-float" href="#" id="whatsapp-btn" aria-label="Contato via WhatsApp" target="_blank" rel="noopener noreferrer">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="32" height="32">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+    </svg>
+  </a>
+</body>
+</html>

@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# Site em desenvolvimento - indexação temporariamente desativada via meta tag
+# Remover "noindex, nofollow" do index.html quando o site estiver pronto para publicação
+
+# Sitemap será adicionado quando o domínio definitivo estiver definido
+# Sitemap: https://dominio-definitivo.com/sitemap.xml
