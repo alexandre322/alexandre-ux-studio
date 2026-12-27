@@ -189,26 +189,17 @@
   document.querySelectorAll('[data-ano]').forEach(el=>el.textContent=new Date().getFullYear());
   const form=document.querySelector('#briefing');
   const whatsappBtn=document.querySelector('#whatsapp-btn');
-  const isLocalhost=location.hostname==='localhost'||location.hostname==='127.0.0.1';
+  const whatsappNumero=window.SITE?.whatsappNumero?.trim() || '';
   let ultimoTipo='',ultimoObjetivo='';
   if(whatsappBtn){
-    if(!isLocalhost){
-      whatsappBtn.style.display='none';
-    }else{
-      whatsappBtn.addEventListener('click',e=>{
-        e.preventDefault();
-        const numero=localStorage.getItem('whatsapp_numero');
-        if(!numero){
-          const novoNumero=prompt('Configure seu número comercial (formato internacional, ex: DDI + DDD + TELEFONE):');
-          if(novoNumero&&novoNumero.trim()){
-            localStorage.setItem('whatsapp_numero',novoNumero.trim());
-            abrirWhatsApp(novoNumero.trim());
-          }
-        }else{
-          abrirWhatsApp(numero);
-        }
-      });
-    }
+    whatsappBtn.addEventListener('click',e=>{
+      e.preventDefault();
+      if(!whatsappNumero){
+        alert('O WhatsApp ainda não está configurado.');
+        return;
+      }
+      abrirWhatsApp(whatsappNumero);
+    });
   }
   function abrirWhatsApp(numero){
     let mensagem='Olá! Gostaria de solicitar um projeto.';
@@ -221,9 +212,17 @@
     const tipoSelect=form.querySelector('#tipo');
     const whatsappFormBtn=form.querySelector('#whatsapp-form-btn');
     const whatsappOrientacao=form.querySelector('#whatsapp-orientacao');
+    const avisoInicial=status.textContent;
+    function limparResumo(){
+      ultimoTipo=ultimoObjetivo='';
+      if(whatsappFormBtn)whatsappFormBtn.hidden=true;
+      if(whatsappOrientacao)whatsappOrientacao.hidden=true;
+      status.textContent=avisoInicial;
+    }
     document.querySelectorAll('[data-servico]').forEach(btn=>{
       btn.addEventListener('click',()=>{
         const servico=btn.dataset.servico;
+        limparResumo();
         if(servico==='institucional') tipoSelect.value='Site institucional responsivo';
         else if(servico==='cinematografico-essencial') tipoSelect.value='Site cinematográfico — Essencial';
         else if(servico==='cinematografico-premium') tipoSelect.value='Site cinematográfico — Premium';
@@ -233,16 +232,16 @@
     document.querySelectorAll('[data-resetar]').forEach(btn=>{
       btn.addEventListener('click',()=>{
         tipoSelect.value='';
-        if(whatsappFormBtn)whatsappFormBtn.hidden=true;
-        if(whatsappOrientacao)whatsappOrientacao.hidden=true;
+        limparResumo();
       });
     });
+    form.addEventListener('input',limparResumo);
     form.addEventListener('submit',e=>{
       e.preventDefault();
       if(!form.reportValidity())return;
       const tipo=form.querySelector('#tipo').value, texto=form.querySelector('#objetivo').value.trim();
       if(!tipo||!texto){status.textContent='Preencha todos os campos.';return;}
-      status.textContent='Prévia local — não enviada.\nTipo: '+tipo+'\nObjetivo: '+texto;
+      status.textContent='Resumo do pedido\nTipo: '+tipo+'\nObjetivo: '+texto;
       ultimoTipo=tipo;
       ultimoObjetivo=texto;
       if(whatsappFormBtn)whatsappFormBtn.hidden=false;
@@ -251,16 +250,11 @@
     if(whatsappFormBtn){
       whatsappFormBtn.addEventListener('click',e=>{
         e.preventDefault();
-        const numero=localStorage.getItem('whatsapp_numero');
-        if(!numero){
-          const novoNumero=prompt('Configure seu número comercial (formato internacional, ex: DDI + DDD + TELEFONE):');
-          if(novoNumero&&novoNumero.trim()){
-            localStorage.setItem('whatsapp_numero',novoNumero.trim());
-            abrirWhatsAppForm(novoNumero.trim());
-          }
-        }else{
-          abrirWhatsAppForm(numero);
+        if(!whatsappNumero){
+          alert('O WhatsApp ainda não está configurado.');
+          return;
         }
+        abrirWhatsAppForm(whatsappNumero);
       });
     }
     function abrirWhatsAppForm(numero){

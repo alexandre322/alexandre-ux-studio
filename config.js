@@ -7,5 +7,6 @@ window.SITE = Object.freeze({
     capitulos: ["sites-responsivos", "sistemas-java"],
     formatos: ["desktop", "mobile", "tablet-horizontal", "tablet-vertical"]
   },
+  whatsappNumero: "5586998192806",
   modoDemonstracao: true
 });
