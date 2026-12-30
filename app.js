@@ -11,7 +11,7 @@
   const format = () => small.matches ? 'mobile' : tablet.matches ?
     (portrait.matches ? 'tablet-vertical' : 'tablet-horizontal') : 'desktop';
   
-  const TOTAL_FRAMES = 160;
+  const TOTAL_FRAMES = config?.total || 160;
   const CAPITULOS = [
     { id: 0, inicio: 0, fim: 31 },
     { id: 1, inicio: 32, fim: 63 },
@@ -39,7 +39,7 @@
   const filmePending = new Map();
   const filmeFailed = new Set();
   let filmeGeneration = 0;
-  let filmeTarget = 0;
+
   let filmeDrawn = -1;
   let filmeKind = format();
   let filmeCapituloAtivo = -1;
@@ -56,7 +56,7 @@
     const frameLocal = capitulo === 3 ? i - 96 : i;
     return config.base + '/' + pasta + '/' + filmeKind + '/f_' + String(frameLocal + 1).padStart(4,'0') + '.webp';
   };
-  const total = config?.total || 160;
+  const total = TOTAL_FRAMES;
 
   function clear(f, hide = false) {
     f.generation++;
@@ -156,11 +156,10 @@
       for(const f of films){clear(f,true);f.kind=next;f.el.dataset.formato=next;}
       active=null; lastFormat=next;
     }
-    for(const f of films){
-      f.el.classList.remove('sem-filme');
-      if(enabled && (f.stage.scrollHeight>f.stage.clientHeight+2 || f.canvas.clientHeight<150)) {
-        f.el.classList.add('sem-filme');clear(f,true);
-      }
+    for(const f of films) f.el.classList.remove('sem-filme');
+    const overflow=enabled ? films.filter(f=>f.stage.scrollHeight>f.stage.clientHeight+2 || f.canvas.clientHeight<150) : [];
+    for(const f of overflow){
+      f.el.classList.add('sem-filme');clear(f,true);
     }
     if(enabled) schedule();
   }
@@ -190,22 +189,18 @@
   const form=document.querySelector('#briefing');
   const whatsappBtn=document.querySelector('#whatsapp-btn');
   const whatsappNumero=window.SITE?.whatsappNumero?.trim() || '';
-  let ultimoTipo='',ultimoObjetivo='';
+  // O atalho do cabeçalho é independente do pedido revisado no formulário.
   if(whatsappBtn){
-    whatsappBtn.addEventListener('click',e=>{
-      e.preventDefault();
-      if(!whatsappNumero){
+    if(whatsappNumero){
+      const destino=new URL('https://wa.me/'+whatsappNumero);
+      destino.searchParams.set('text','Olá! Gostaria de solicitar um projeto.');
+      whatsappBtn.href=destino.href;
+    }else{
+      whatsappBtn.addEventListener('click',e=>{
+        e.preventDefault();
         alert('O WhatsApp ainda não está configurado.');
-        return;
-      }
-      abrirWhatsApp(whatsappNumero);
-    });
-  }
-  function abrirWhatsApp(numero){
-    let mensagem='Olá! Gostaria de solicitar um projeto.';
-    if(ultimoTipo) mensagem+='\n\nTipo: '+ultimoTipo;
-    if(ultimoObjetivo) mensagem+='\nObjetivo: '+ultimoObjetivo;
-    window.open('https://wa.me/'+numero+'?text='+encodeURIComponent(mensagem),'_blank','noopener,noreferrer');
+      });
+    }
   }
   if(form){
     const button=form.querySelector('button[type="submit"]'), status=form.querySelector('#form-status');
@@ -214,7 +209,6 @@
     const whatsappOrientacao=form.querySelector('#whatsapp-orientacao');
     const avisoInicial=status.textContent;
     function limparResumo(){
-      ultimoTipo=ultimoObjetivo='';
       if(whatsappFormBtn)whatsappFormBtn.hidden=true;
       if(whatsappOrientacao)whatsappOrientacao.hidden=true;
       status.textContent=avisoInicial;
@@ -223,10 +217,9 @@
       btn.addEventListener('click',()=>{
         const servico=btn.dataset.servico;
         limparResumo();
-        if(servico==='institucional') tipoSelect.value='Site institucional responsivo';
-        else if(servico==='cinematografico-essencial') tipoSelect.value='Site cinematográfico — Essencial';
+        if(servico==='cinematografico-essencial') tipoSelect.value='Site cinematográfico — Essencial';
         else if(servico==='cinematografico-premium') tipoSelect.value='Site cinematográfico — Premium';
-        else if(servico==='java') tipoSelect.value='Explorar soluções em Java';
+        else if(servico==='java') tipoSelect.value='Conversar sobre Java';
       });
     });
     document.querySelectorAll('[data-resetar]').forEach(btn=>{
@@ -242,8 +235,6 @@
       const tipo=form.querySelector('#tipo').value, texto=form.querySelector('#objetivo').value.trim();
       if(!tipo||!texto){status.textContent='Preencha todos os campos.';return;}
       status.textContent='Resumo do pedido\nTipo: '+tipo+'\nObjetivo: '+texto;
-      ultimoTipo=tipo;
-      ultimoObjetivo=texto;
       if(whatsappFormBtn)whatsappFormBtn.hidden=false;
       if(whatsappOrientacao)whatsappOrientacao.hidden=false;
     });
@@ -277,9 +268,9 @@
     },{passive:true});
   }
   
-  if(filmeEl&&filmeCanvas&&filmeCtx&&!reduce.matches){
+  if(filmeEl&&filmeCanvas&&filmeCtx){
     let filmeRaf=0;
-    let filmeLoaded=0;
+    let enabled=false;
     const filmeCarregando=filmeEl.querySelector('.filme-carregando');
     const filmeCarregandoPct=filmeEl.querySelector('.filme-carregando-pct');
     const filmeCarregandoPreenchimento=filmeEl.querySelector('.filme-carregando-preenchimento');
@@ -297,17 +288,13 @@
         if(generation!==filmeGeneration)return;
         filmePending.delete(i);
         filmeCache.set(i,img);
-        filmeLoaded++;
-        const pct=Math.min(1,filmeLoaded/15);
-        if(filmeCarregandoPct)filmeCarregandoPct.textContent=String(Math.round(pct*100)).padStart(2,'0');
-        if(filmeCarregandoPreenchimento)filmeCarregandoPreenchimento.style.setProperty('--carregando-pct',pct);
-        if(pct>=1&&filmeCarregando)filmeCarregando.dataset.pronto='true';
-        if(filmeCanvas.classList.contains('pronto'))filmeSchedule();
+        filmeSchedule();
       };
       img.onerror=()=>{
         if(generation!==filmeGeneration)return;
         filmePending.delete(i);
         filmeFailed.add(i);
+        filmeSchedule();
       };
       img.src=filmeUrl(i);
     }
@@ -315,7 +302,7 @@
     function filmeDraw(i){
       const img=filmeCache.get(i);
       if(!img||!img.naturalWidth||i===filmeDrawn)return;
-      const bounds=filmeCanvas.getBoundingClientRect();
+      const bounds={width:filmeCanvas.clientWidth,height:filmeCanvas.clientHeight};
       const dpr=Math.min(devicePixelRatio||1,2);
       const w=Math.round(bounds.width*dpr),h=Math.round(bounds.height*dpr);
       if(filmeCanvas.width!==w||filmeCanvas.height!==h){
@@ -336,14 +323,34 @@
     
     function filmeTick(){
       filmeRaf=0;
-      if(document.hidden||!filmeEl)return;
+      if(document.hidden||!enabled)return;
       const rect=filmeEl.getBoundingClientRect();
-      const height=filmeEl.offsetHeight-innerHeight;
+      if(rect.bottom<=0||rect.top>=innerHeight)return;
+      const height=Math.max(1,rect.height-filmeCanvas.clientHeight);
       const progress=clamp(-rect.top/height,0,1);
       const frame=Math.round(progress*(TOTAL_FRAMES-1));
-      filmeTarget=frame;
+      // Priorize o quadro visível mesmo quando a fila de antecipação estiver cheia.
+      if(filmePending.size>=6&&!filmePending.has(frame)&&!filmeCache.has(frame)){
+        const distant=[...filmePending.keys()].find(i=>Math.abs(i-frame)>8);
+        if(distant!==undefined){
+          const stale=filmePending.get(distant);
+          stale.onload=stale.onerror=null;
+          stale.removeAttribute('src');
+          filmePending.delete(distant);
+        }
+      }
       
-      const order=[0,1,-1,2,-2,4,-4,8,-8].map(d=>frame+d).filter(i=>i>=0&&i<TOTAL_FRAMES);
+      // O pôster responsivo já exibe o quadro zero. Antecipe só após a rolagem.
+      const order=(frame===0 ? [0] : [0,1,-1,2,-2,4,-4,8,-8]).map(d=>frame+d).filter(i=>i>=0&&i<TOTAL_FRAMES);
+      if(frame===0 && !filmeCanvas.classList.contains('pronto') && filmePoster && !filmePoster.hidden){
+        if(!filmePoster.complete)return;
+        if(filmePoster.naturalWidth){
+          if(filmeCarregando)filmeCarregando.dataset.pronto='true';
+          filmeCapitulos.forEach((el,i)=>el.classList.toggle('ativo',i===0));
+          filmeCapituloAtivo=0;
+          return;
+        }
+      }
       for(const i of order)filmeRequest(i);
       
       if(filmeCache.has(frame))filmeDraw(frame);
@@ -352,12 +359,20 @@
         if(filmeDrawn<0||Math.abs(nearest-frame)<Math.abs(filmeDrawn-frame))filmeDraw(nearest);
       }
       
-      const keep=[...filmeCache.keys()].sort((a,b)=>Math.abs(a-frame)-Math.abs(b-frame)).slice(0,20);
-      for(const i of filmeCache.keys())if(!keep.includes(i))filmeCache.delete(i);
+      if(filmeCarregando?.dataset.pronto!=='true' && (filmeDrawn>=0||!filmePending.size)){
+        if(filmeCarregandoPct)filmeCarregandoPct.textContent='100';
+        filmeCarregandoPreenchimento?.style.setProperty('--carregando-pct',1);
+        if(filmeCarregando)filmeCarregando.dataset.pronto='true';
+      }
+      if(filmeCache.size>20){
+        const keep=[...filmeCache.keys()].sort((a,b)=>Math.abs(a-frame)-Math.abs(b-frame)).slice(0,20);
+        for(const i of filmeCache.keys())if(!keep.includes(i))filmeCache.delete(i);
+      }
       
+      const visibleFrame=filmeDrawn<0?frame:filmeDrawn;
       let capitulo=-1;
       for(const c of CAPITULOS){
-        if(frame>=c.inicio&&frame<=c.fim){capitulo=c.id;break;}
+        if(visibleFrame>=c.inicio&&visibleFrame<=c.fim){capitulo=c.id;break;}
       }
       if(capitulo!==filmeCapituloAtivo){
         filmeCapituloAtivo=capitulo;
@@ -370,23 +385,29 @@
       else if(filmeDica&&progress<=0.02)filmeDica.classList.remove('oculto');
     }
     
-    for(let i=0;i<Math.min(15,TOTAL_FRAMES);i++)filmeRequest(i);
-    addEventListener('scroll',filmeSchedule,{passive:true});
-    addEventListener('resize',()=>{
-      filmeKind=format();
-      filmeGeneration++;
-      filmeCache.clear();
-      filmePending.clear();
-      filmeFailed.clear();
+    filmePoster?.addEventListener('load',filmeSchedule);
+    filmePoster?.addEventListener('error',filmeSchedule);
+    function refreshHero(){
+      const next=format(), animate=!reduce.matches&&!short.matches;
+      if(next!==filmeKind||animate!==enabled){
+        filmeKind=next;
+        enabled=animate;
+        filmeGeneration++;
+        filmeCache.clear();
+        filmePending.clear();
+        filmeFailed.clear();
+        filmeCanvas.classList.remove('pronto');
+      }
       filmeDrawn=-1;
-      filmeCanvas.classList.remove('pronto');
-      for(let i=0;i<Math.min(15,TOTAL_FRAMES);i++)filmeRequest(i);
-      filmeSchedule();
-    },{passive:true});
+      if(enabled)filmeSchedule();
+    }
+    addEventListener('scroll',()=>{if(enabled)filmeSchedule();},{passive:true});
+    addEventListener('resize',refreshHero,{passive:true});
+    reduce.addEventListener('change',refreshHero);
+    refreshHero();
     document.addEventListener('visibilitychange',()=>{
       if(document.hidden){cancelAnimationFrame(filmeRaf);filmeRaf=0;}
       else filmeSchedule();
     });
-    filmeSchedule();
   }
 })();

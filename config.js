@@ -8,5 +8,5 @@ window.SITE = Object.freeze({
     formatos: ["desktop", "mobile", "tablet-horizontal", "tablet-vertical"]
   },
   whatsappNumero: "5586998192806",
-  modoDemonstracao: true
+  modoDemonstracao: false
 });
