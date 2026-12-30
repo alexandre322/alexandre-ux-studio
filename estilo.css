@@ -135,7 +135,7 @@ html.js:not(.estatico) .cine-rodape{display:flex}
 .secao{padding-block:clamp(64px,8vw,112px);border-bottom:1px solid var(--linha)}
 .cabeca-secao{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.75fr);gap:32px;align-items:end;margin-bottom:40px}
 .cabeca-secao p{max-width:46ch}
-.servicos-grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--e3)}
+.servicos-grade{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--e3)}
 .servico{display:flex;flex-direction:column;gap:16px;padding:32px 24px;background:var(--superficie);border:1px solid var(--linha);border-radius:12px}
 .servico h3{font-size:24px;letter-spacing:-.02em}
 .servico a{margin-top:auto;font-weight:650;color:var(--acento);padding-block:8px}
@@ -264,7 +264,7 @@ html.estatico .cine-canvas{display:none}
 .whatsapp-float svg{width:28px;height:28px}
 @media(max-width:600px){.whatsapp-float svg{width:24px;height:24px}}
 .precos{background:linear-gradient(135deg,#0f0a1a 0%,#1a1028 100%)}
-.precos-grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e3);margin-bottom:var(--e6)}
+.precos-grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--e3);margin-bottom:var(--e6)}
 .preco-card{display:flex;flex-direction:column;gap:var(--e3);padding:var(--e4);background:var(--superficie);border:1px solid var(--linha);border-radius:16px;transition:background-color .3s ease,box-shadow .3s ease;position:relative}
 .preco-card:hover{transform:translateY(-4px);border-color:var(--acento);box-shadow:0 8px 32px rgba(184,155,255,.15)}
 .preco-card-destaque{background:linear-gradient(135deg,rgba(184,155,255,.08) 0%,rgba(139,92,246,.05) 100%);border-color:var(--acento)}
@@ -288,7 +288,7 @@ html.estatico .cine-canvas{display:none}
 .precos-java-texto h3{font-size:18px;font-weight:600;color:var(--texto);margin:0 0 4px 0}
 .precos-java-status{display:inline-block;font-size:12px;color:var(--acento);font-weight:600;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px}
 .precos-java-texto p{font-size:14px;line-height:1.6;color:var(--texto2);margin:0}
-.rodape nav{display:flex;gap:20px;color:var(--acento)}
+.rodape nav{display:flex;flex-wrap:wrap;gap:12px 20px;color:var(--acento)}
 .servico-java-indicador{align-self:flex-start}
 @media(min-width:769px){
  .servico{padding:clamp(16px,2vw,32px)}
@@ -363,4 +363,13 @@ html:not(.estatico) :is(.filme-titulo,.filme-subtitulo)::before{
  .filme-titulo{font-size:clamp(29px,8.5vw,40px)}
  .filme-titulo-linha-2{font-size:.79em}
  .form select{padding-inline:8px}
+}
+
+@media(min-width:601px) and (max-width:1199px){
+ .servicos-grade{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:769px) and (max-width:1023px){
+ .precos-grade{gap:12px}
+ .preco-card{padding:16px}
+ .preco-quantia{font-size:26px}
 }

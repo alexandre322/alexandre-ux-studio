@@ -217,7 +217,8 @@
       btn.addEventListener('click',()=>{
         const servico=btn.dataset.servico;
         limparResumo();
-        if(servico==='cinematografico-essencial') tipoSelect.value='Site cinematográfico — Essencial';
+        if(servico==='institucional') tipoSelect.value='Site institucional responsivo';
+        else if(servico==='cinematografico-essencial') tipoSelect.value='Site cinematográfico — Essencial';
         else if(servico==='cinematografico-premium') tipoSelect.value='Site cinematográfico — Premium';
         else if(servico==='java') tipoSelect.value='Conversar sobre Java';
       });
