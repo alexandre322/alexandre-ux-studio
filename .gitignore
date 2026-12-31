@@ -9,6 +9,7 @@
 !/config.js
 !/robots.txt
 !/sitemap.xml
+!/vercel.json
 
 !/assets/
 !/assets/favicon.svg
