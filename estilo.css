@@ -373,3 +373,18 @@ html:not(.estatico) :is(.filme-titulo,.filme-subtitulo)::before{
  .preco-card{padding:16px}
  .preco-quantia{font-size:26px}
 }
+
+/* Abertura estática antes da inicialização do JS em telas estreitas. */
+@media(max-width:360px){
+ html:not(.js) .filme{height:auto}
+ html:not(.js) .filme-palco{position:relative;height:auto;min-height:100svh;padding:var(--topo) 0 32px}
+ html:not(.js) .filme-poster{opacity:1;position:relative;max-height:60svh}
+ html:not(.js) .filme-poster img{max-height:50svh}
+ html:not(.js) :is(.filme-canvas,.filme-carregando){display:none}
+ html:not(.js) .filme-capitulos{position:relative;width:100%;pointer-events:auto}
+ html:not(.js) .filme-capitulo{position:relative;opacity:1;visibility:visible;padding:24px 0}
+ html:not(.js) .filme-capitulo .filme-acoes{pointer-events:auto}
+ html:not(.js) .filme-capitulo-conteudo{max-width:100%;padding:0 6%;align-items:flex-start;text-align:left}
+ html:not(.js) .filme-capitulo-conteudo::before,
+ html:not(.js) :is(.filme-titulo,.filme-subtitulo)::before{display:none}
+}

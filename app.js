@@ -27,7 +27,7 @@
       const canvas = el.querySelector('canvas');
       return { el, canvas, ctx: canvas.getContext('2d'), stage: el.querySelector('.cine-palco'),
         poster: el.querySelector('.cine-poster img'), caption: el.querySelector('.momento'),
-        bar: el.querySelector('.cine-progresso'), cache: new Map(), pending: new Map(), failed: new Set(),
+        bar: el.querySelector('.cine-progresso'), cache: new Map(), pending: new Map(), failed: new Set(), retried: new Set(),
         generation: 0, target: 0, drawn: -1, kind: '', size: '' };
     }).filter(f => f.ctx) : [];
 
@@ -58,18 +58,43 @@
   };
   const total = TOTAL_FRAMES;
 
+  // One delayed retry per frame and generation, only if still needed.
+  function retryFrame(i, failed, retried, current, wake) {
+    failed.add(i);
+    if (retried.has(i)) return;
+    retried.add(i);
+    setTimeout(() => {
+      if (!current()) return;
+      failed.delete(i);
+      wake();
+    }, 500);
+  }
   function clear(f, hide = false) {
     f.generation++;
+    f.lastTarget = undefined; f.fast = false; f.direction = 1;
     for (const img of f.pending.values()) { img.onload = img.onerror = null; img.removeAttribute('src'); }
-    f.pending.clear(); f.cache.clear(); f.failed.clear();
+    f.pending.clear(); f.cache.clear(); f.failed.clear(); f.retried.clear();
     f.drawn = -1;
     if (hide) {
       f.canvas.classList.remove('pronto');
-      f.ctx.clearRect(0,0,f.canvas.width,f.canvas.height);
+      if (f.kind) f.ctx.clearRect(0,0,f.canvas.width,f.canvas.height);
       f.bar.style.setProperty('--andamento',0);
       f.caption.textContent=f.caption.dataset.textos.split('|')[0];
       delete f.el.dataset.quadro;
     }
+  }
+  // Keep the same prefetch window, but request the next likely frame first.
+  function prioritize(queue, target, offsets, limit) {
+    const delta = target - (queue.lastTarget ?? target);
+    if (delta) {
+      queue.direction = Math.sign(delta);
+      queue.fast = Math.abs(delta) > 1;
+    }
+    queue.lastTarget = target;
+    const direction = queue.direction || 1;
+    const order = offsets.map(d => target + direction*d);
+    if (queue.fast) [order[1],order[3]] = [order[3],order[1]];
+    return order.filter(i => i>=0 && i<limit);
   }
   function request(f,i) {
     if (!running || f !== active || f.pending.size>=4 || f.cache.has(i) || f.pending.has(i) || f.failed.has(i)) return;
@@ -85,7 +110,7 @@
     img.onerror = () => {
       if (generation !== f.generation) return;
       f.pending.delete(i);
-      f.failed.add(i);
+      retryFrame(i, f.failed, f.retried, () => generation === f.generation, schedule);
       if (f === active && running) schedule();
     };
     img.src = url(f,i);
@@ -122,28 +147,28 @@
     raf=0;
     if (!running || document.hidden) return;
     const head=document.querySelector('.header-flutuante')?.getBoundingClientRect().height || 72;
-    let best=null, bestArea=0;
+    let best=null, bestArea=0, bestTop=0;
     for (const f of films) {
       if(f.el.classList.contains('sem-filme')) continue;
       const r=f.el.getBoundingClientRect();
       const area=Math.max(0,Math.min(innerHeight,r.bottom)-Math.max(head,r.top));
-      if(area>bestArea){ best=f;bestArea=area; }
+      if(area>bestArea){ best=f;bestArea=area;bestTop=r.top; }
     }
     if(best!==active){ if(active) clear(active); active=best; }
     if(!active) return;
-    const f=active, r=f.el.getBoundingClientRect();
+    const f=active;
     const distance=Math.max(1,f.el.offsetHeight-f.stage.offsetHeight);
-    const p=clamp((head-r.top)/distance,0,1);
+    const p=clamp((head-bestTop)/distance,0,1);
     f.target=Math.round(p*(total-1));
     updateCanvas(f);
-    const order=[0,1,-1,2,-2,4,-4,8,-8,16,-16].map(d=>f.target+d)
-      .filter(i=>i>=0&&i<total);
+    const order=prioritize(f,f.target,[0,1,-1,2,-2,4,-4,8,-8,16,-16],total);
     for (const i of order) request(f,i);
     if(f.cache.has(f.target)) draw(f,f.target);
     else if (f.cache.size) {
       const nearest=[...f.cache.keys()].sort((a,b)=>Math.abs(a-f.target)-Math.abs(b-f.target))[0];
       if(f.drawn<0 || Math.abs(nearest-f.target)<Math.abs(f.drawn-f.target)) draw(f,nearest);
     }
+    if (f.cache.size<=12) return;
     const keep=[...f.cache.keys()].sort((a,b)=>Math.abs(a-f.target)-Math.abs(b-f.target)).slice(0,12);
     for(const i of f.cache.keys()) if(!keep.includes(i))f.cache.delete(i);
   }
@@ -270,7 +295,7 @@
   }
   
   if(filmeEl&&filmeCanvas&&filmeCtx){
-    let filmeRaf=0;
+    let filmeRaf=0, heroQueue={};
     let enabled=false;
     const filmeCarregando=filmeEl.querySelector('.filme-carregando');
     const filmeCarregandoPct=filmeEl.querySelector('.filme-carregando-pct');
@@ -280,6 +305,7 @@
     const filmeTrilhoItens=filmeEl.querySelectorAll('[data-trilho-item]');
     const filmeTrilhoPreenchimento=filmeEl.querySelector('.filme-trilho-preenchimento');
     
+    const heroRetried=new Set();
     function filmeRequest(i){
       if(filmePending.size>=6||filmeCache.has(i)||filmePending.has(i)||filmeFailed.has(i))return;
       const img=new Image(),generation=filmeGeneration;
@@ -294,7 +320,7 @@
       img.onerror=()=>{
         if(generation!==filmeGeneration)return;
         filmePending.delete(i);
-        filmeFailed.add(i);
+        retryFrame(i, filmeFailed, heroRetried, () => generation === filmeGeneration, filmeSchedule);
         filmeSchedule();
       };
       img.src=filmeUrl(i);
@@ -322,11 +348,30 @@
       if(!filmeRaf&&!document.hidden)filmeRaf=requestAnimationFrame(filmeTick);
     }
     
+    // Mesmo limite dentro e fora da tela para reutilizar os quadros na volta.
+    const limiteAbertura = 20;
+    function limitarCacheAbertura(frame){
+      if(filmeCache.size<=limiteAbertura)return;
+      const proximos=[...filmeCache.keys()]
+        .sort((a,b)=>Math.abs(a-frame)-Math.abs(b-frame));
+      for(const i of proximos.slice(limiteAbertura))filmeCache.delete(i);
+    }
+
     function filmeTick(){
       filmeRaf=0;
       if(document.hidden||!enabled)return;
       const rect=filmeEl.getBoundingClientRect();
-      if(rect.bottom<=0||rect.top>=innerHeight)return;
+      if(rect.bottom<=0||rect.top>=innerHeight){
+        if(rect.bottom < -innerHeight && filmePending.size){
+          for(const img of filmePending.values()){
+            img.onload=img.onerror=null;
+            img.removeAttribute('src');
+          }
+          filmePending.clear();
+        }
+        limitarCacheAbertura(filmeDrawn);
+        return;
+      }
       const height=Math.max(1,rect.height-filmeCanvas.clientHeight);
       const progress=clamp(-rect.top/height,0,1);
       const frame=Math.round(progress*(TOTAL_FRAMES-1));
@@ -342,7 +387,7 @@
       }
       
       // O pôster responsivo já exibe o quadro zero. Antecipe só após a rolagem.
-      const order=(frame===0 ? [0] : [0,1,-1,2,-2,4,-4,8,-8]).map(d=>frame+d).filter(i=>i>=0&&i<TOTAL_FRAMES);
+      const order=frame===0 ? [0] : prioritize(heroQueue,frame,[0,1,-1,2,-2,4,-4,8,-8],TOTAL_FRAMES);
       if(frame===0 && !filmeCanvas.classList.contains('pronto') && filmePoster && !filmePoster.hidden){
         if(!filmePoster.complete)return;
         if(filmePoster.naturalWidth){
@@ -365,11 +410,8 @@
         filmeCarregandoPreenchimento?.style.setProperty('--carregando-pct',1);
         if(filmeCarregando)filmeCarregando.dataset.pronto='true';
       }
-      if(filmeCache.size>20){
-        const keep=[...filmeCache.keys()].sort((a,b)=>Math.abs(a-frame)-Math.abs(b-frame)).slice(0,20);
-        for(const i of filmeCache.keys())if(!keep.includes(i))filmeCache.delete(i);
-      }
-      
+      limitarCacheAbertura(frame);
+
       const visibleFrame=filmeDrawn<0?frame:filmeDrawn;
       let capitulo=-1;
       for(const c of CAPITULOS){
@@ -394,9 +436,11 @@
         filmeKind=next;
         enabled=animate;
         filmeGeneration++;
+        heroQueue={};
         filmeCache.clear();
         filmePending.clear();
         filmeFailed.clear();
+        heroRetried.clear();
         filmeCanvas.classList.remove('pronto');
       }
       filmeDrawn=-1;

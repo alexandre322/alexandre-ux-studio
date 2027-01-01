@@ -1,0 +1,52 @@
+{
+  "total": 160,
+  "format": "webp",
+  "pattern": "{service}/{viewport}/f_{index:04d}.webp",
+  "first": 1,
+  "services": {
+    "sistemas-java": {
+      "desktop": {
+        "width": 1920,
+        "height": 1080,
+        "bytes": 8698956
+      },
+      "mobile": {
+        "width": 540,
+        "height": 960,
+        "bytes": 1956038
+      },
+      "tablet-horizontal": {
+        "width": 1024,
+        "height": 768,
+        "bytes": 4226234
+      },
+      "tablet-vertical": {
+        "width": 768,
+        "height": 1024,
+        "bytes": 2951740
+      }
+    },
+    "sites-responsivos": {
+      "desktop": {
+        "width": 1920,
+        "height": 1080,
+        "bytes": 5666686
+      },
+      "mobile": {
+        "width": 540,
+        "height": 960,
+        "bytes": 1704386
+      },
+      "tablet-horizontal": {
+        "width": 1024,
+        "height": 768,
+        "bytes": 2911546
+      },
+      "tablet-vertical": {
+        "width": 768,
+        "height": 1024,
+        "bytes": 2110850
+      }
+    }
+  }
+}
