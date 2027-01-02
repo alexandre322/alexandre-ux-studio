@@ -33,7 +33,7 @@ p{color:var(--texto2);overflow-wrap:anywhere}
 :focus-visible{outline:2px solid var(--foco);outline-offset:4px}
 .contem{width:100%;max-width:var(--largura);margin-inline:auto;padding-inline:var(--gutter)}
 .pular{position:fixed;top:8px;left:8px;z-index:99;padding:12px;background:var(--texto);color:var(--fundo);transform:translateY(-160%)}
-.pular:focus{transform:none}
+.pular:focus{transform:none;z-index:101}
 .header-flutuante{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(11,8,18,.7);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border-bottom:1px solid rgba(196,167,255,.15);transition:background-color .3s ease,box-shadow .3s ease,border-color .3s ease}
 .header-flutuante.scrolled{background:rgba(11,8,18,.9);box-shadow:0 4px 32px rgba(0,0,0,.4)}
 .header-contem{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:var(--e3)}

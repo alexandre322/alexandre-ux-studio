@@ -25,6 +25,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Alexandre UX Studio | Sites Responsivos e Cinematográficos</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preload" href="assets/fonts/albertsans.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="estilo.css">
   <script src="config.js" defer></script>
   <script src="app.js" defer></script>
@@ -91,7 +92,7 @@
       </nav>
     </div>
   </header>
-  <main id="conteudo">
+  <main id="conteudo" tabindex="-1">
     <section class="filme" id="inicio" aria-label="Experiência cinematográfica Alexandre UX Studio">
       <div class="filme-palco">
         <picture class="filme-poster">
@@ -158,7 +159,7 @@
           <span>Role para explorar</span>
           <span class="filme-dica-linha"><span class="filme-dica-barra"></span></span>
         </div>
-        <div class="filme-carregando" role="status" aria-live="polite">
+        <div class="filme-carregando" role="progressbar" aria-label="Carregamento da abertura" aria-valuenow="0">
           <span>Carregando <span class="filme-carregando-pct">00</span>%</span>
           <span class="filme-carregando-barra"><span class="filme-carregando-preenchimento"></span></span>
         </div>
