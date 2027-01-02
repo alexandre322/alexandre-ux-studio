@@ -8,16 +8,23 @@
 !/app.js
 !/config.js
 !/robots.txt
+!/vercel.json
 
 !/assets/
 !/assets/favicon.svg
 !/assets/noise.svg
+!/assets/img/
+!/assets/img/alexandre-ux-social.png
 !/assets/alexandre/
 !/assets/alexandre/foto-sobre-mim.jpg
 !/assets/alexandre/logo-ax.webp
 !/assets/alexandre/logo-ax-141.webp
 !/assets/alexandre/logo-ax-282.webp
 !/assets/alexandre/logo-ax-321.webp
+
+!/assets/fonts/
+!/assets/fonts/albertsans.ttf
+!/assets/fonts/albertsans-OFL.txt
 
 !/assets/frames/
 !/assets/frames/sites-responsivos/
@@ -30,3 +37,7 @@
 
 # Cópia local para hospedagem, sem duplicar o conteúdo no Git.
 /dist/
+
+# Ferramenta local e roteiro de preparação, fora de dist.
+!/preparar-seo.mjs
+!/SEO-LANCAMENTO.md

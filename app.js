@@ -6,12 +6,12 @@
   const small = matchMedia('(max-width:600px)');
   const tablet = matchMedia('(max-width:1199px)');
   const portrait = matchMedia('(orientation:portrait)');
-  const short = matchMedia('(max-height:620px), (max-width:360px)');
+  const short = matchMedia('(max-width:360px)');
   const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
   const format = () => small.matches ? 'mobile' : tablet.matches ?
     (portrait.matches ? 'tablet-vertical' : 'tablet-horizontal') : 'desktop';
   
-  const TOTAL_FRAMES = 160;
+  const TOTAL_FRAMES = config?.total || 160;
   const CAPITULOS = [
     { id: 0, inicio: 0, fim: 31 },
     { id: 1, inicio: 32, fim: 63 },
@@ -27,8 +27,8 @@
       const canvas = el.querySelector('canvas');
       return { el, canvas, ctx: canvas.getContext('2d'), stage: el.querySelector('.cine-palco'),
         poster: el.querySelector('.cine-poster img'), caption: el.querySelector('.momento'),
-        bar: el.querySelector('.cine-progresso'), cache: new Map(), pending: new Map(), failed: new Set(),
-        generation: 0, target: 0, drawn: -1, kind: '', size: '' };
+        bar: el.querySelector('.cine-progresso'), cache: new Map(), pending: new Map(), failed: new Set(), retried: new Set(),
+        generation: 0, target: 0, drawn: -1, kind: '', size: '', queue: {} };
     }).filter(f => f.ctx) : [];
 
   const filmeEl = document.querySelector('.filme');
@@ -43,6 +43,40 @@
   let filmeDrawn = -1;
   let filmeKind = format();
   let filmeCapituloAtivo = -1;
+  const filmeQueue = {};
+  const filmeRetried = new Set();
+  const ordem = (queue, target, offsets, limit) => {
+    const delta = target - (queue.lastTarget ?? target);
+    if (delta) { queue.direction = Math.sign(delta); queue.fast = Math.abs(delta) > 1; }
+    queue.lastTarget = target;
+    const direction = queue.direction || 1;
+    const list = offsets.map(d => target + direction * d);
+    if (queue.fast && list.length > 3) [list[1], list[3]] = [list[3], list[1]];
+    return list.filter(i => i >= 0 && i < limit);
+  };
+  const retryFrame = (i, failed, retried, current, wake) => {
+    failed.add(i);
+    if (retried.has(i)) return;
+    retried.add(i);
+    setTimeout(() => {
+      if (!current()) return;
+      failed.delete(i);
+      wake();
+    }, 500);
+  };
+  const descartarAntigos = (pending, cache, target, limit) => {
+    if (pending.size < limit || cache.has(target) || pending.has(target)) return;
+    let pior = -1, piorDist = 0;
+    for (const i of pending.keys()) {
+      const d = Math.abs(i - target);
+      if (d > piorDist) { piorDist = d; pior = i; }
+    }
+    if (pior < 0 || piorDist <= 2) return;
+    const img = pending.get(pior);
+    img.onload = img.onerror = null;
+    img.removeAttribute('src');
+    pending.delete(pior);
+  };
   
   root.classList.add('js');
   const url = (f, i) => config.base + '/' + f.el.dataset.filme + '/' + f.kind +
@@ -61,8 +95,8 @@
   function clear(f, hide = false) {
     f.generation++;
     for (const img of f.pending.values()) { img.onload = img.onerror = null; img.removeAttribute('src'); }
-    f.pending.clear(); f.cache.clear(); f.failed.clear();
-    f.drawn = -1;
+    f.pending.clear(); f.cache.clear(); f.failed.clear(); f.retried.clear();
+    f.queue = {}; f.drawn = -1;
     if (hide) {
       f.canvas.classList.remove('pronto');
       f.ctx.clearRect(0,0,f.canvas.width,f.canvas.height);
@@ -85,7 +119,7 @@
     img.onerror = () => {
       if (generation !== f.generation) return;
       f.pending.delete(i);
-      f.failed.add(i);
+      retryFrame(i, f.failed, f.retried, () => generation === f.generation, schedule);
       if (f === active && running) schedule();
     };
     img.src = url(f,i);
@@ -113,7 +147,13 @@
     const p=i/Math.max(1,total-1);
     f.bar.style.setProperty('--andamento',p);
     const labels=f.caption.dataset.textos.split('|');
-    f.caption.textContent=labels[Math.min(labels.length-1,Math.floor(p*labels.length))];
+    const label=labels[Math.min(labels.length-1,Math.floor(p*labels.length))];
+    if(f.caption.textContent!==label){
+      f.caption.textContent=label;
+      f.caption.classList.remove('entra');
+      void f.caption.offsetWidth;
+      f.caption.classList.add('entra');
+    }
   }
   function schedule() {
     if (!raf && running && !document.hidden) raf=requestAnimationFrame(tick);
@@ -136,8 +176,8 @@
     const p=clamp((head-r.top)/distance,0,1);
     f.target=Math.round(p*(total-1));
     updateCanvas(f);
-    const order=[0,1,-1,2,-2,4,-4,8,-8,16,-16].map(d=>f.target+d)
-      .filter(i=>i>=0&&i<total);
+    descartarAntigos(f.pending, f.cache, f.target, 4);
+    const order=ordem(f.queue, f.target, [0,1,-1,2,-2,4,-4,8,-8,16,-16], total);
     for (const i of order) request(f,i);
     if(f.cache.has(f.target)) draw(f,f.target);
     else if (f.cache.size) {
@@ -167,6 +207,7 @@
   addEventListener('scroll',schedule,{passive:true});
   addEventListener('resize',setup,{passive:true});
   reduce.addEventListener('change',setup);
+  short.addEventListener('change',setup);
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden){cancelAnimationFrame(raf);raf=0; if(active)clear(active);active=null;}
     else schedule();
@@ -184,6 +225,9 @@
     });
     menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',close));
     addEventListener('keydown',e=>{if(e.key==='Escape'&&toggle.getAttribute('aria-expanded')==='true'){close();toggle.focus();}});
+    document.addEventListener('pointerdown',e=>{
+      if(toggle.getAttribute('aria-expanded')==='true'&&!menu.contains(e.target)&&!toggle.contains(e.target))close();
+    });
     matchMedia('(max-width:768px)').addEventListener('change',close);
   }
   document.querySelectorAll('[data-ano]').forEach(el=>el.textContent=new Date().getFullYear());
@@ -277,8 +321,10 @@
     },{passive:true});
   }
   
-  if(filmeEl&&filmeCanvas&&filmeCtx&&!reduce.matches){
+  if(filmeEl&&filmeCanvas&&filmeCtx){
     let filmeRaf=0;
+    const filmeAtivo=()=>!reduce.matches&&!short.matches;
+    const FILME_PRELOAD=6;
     let filmeLoaded=0;
     const filmeCarregando=filmeEl.querySelector('.filme-carregando');
     const filmeCarregandoPct=filmeEl.querySelector('.filme-carregando-pct');
@@ -289,7 +335,7 @@
     const filmeTrilhoPreenchimento=filmeEl.querySelector('.filme-trilho-preenchimento');
     
     function filmeRequest(i){
-      if(filmePending.size>=6||filmeCache.has(i)||filmePending.has(i)||filmeFailed.has(i))return;
+      if(!filmeAtivo()||filmePending.size>=6||filmeCache.has(i)||filmePending.has(i)||filmeFailed.has(i))return;
       const img=new Image(),generation=filmeGeneration;
       filmePending.set(i,img);
       img.decoding='async';
@@ -298,16 +344,18 @@
         filmePending.delete(i);
         filmeCache.set(i,img);
         filmeLoaded++;
-        const pct=Math.min(1,filmeLoaded/15);
+        const pct=Math.min(1,filmeLoaded/FILME_PRELOAD);
         if(filmeCarregandoPct)filmeCarregandoPct.textContent=String(Math.round(pct*100)).padStart(2,'0');
         if(filmeCarregandoPreenchimento)filmeCarregandoPreenchimento.style.setProperty('--carregando-pct',pct);
         if(pct>=1&&filmeCarregando)filmeCarregando.dataset.pronto='true';
-        if(filmeCanvas.classList.contains('pronto'))filmeSchedule();
+        filmeSchedule();
       };
       img.onerror=()=>{
         if(generation!==filmeGeneration)return;
         filmePending.delete(i);
-        filmeFailed.add(i);
+        retryFrame(i, filmeFailed, filmeRetried, () => generation === filmeGeneration, filmeSchedule);
+        if(filmeCarregando&&filmeLoaded+filmeFailed.size>=Math.min(FILME_PRELOAD,TOTAL_FRAMES))filmeCarregando.dataset.pronto='true';
+        filmeSchedule();
       };
       img.src=filmeUrl(i);
     }
@@ -328,6 +376,7 @@
       filmeCtx.drawImage(img,x,y,iw,ih);
       filmeDrawn=i;
       filmeCanvas.classList.add('pronto');
+      filmeEl.dataset.quadro=String(i+1);
     }
     
     function filmeSchedule(){
@@ -336,14 +385,16 @@
     
     function filmeTick(){
       filmeRaf=0;
-      if(document.hidden||!filmeEl)return;
+      if(document.hidden||!filmeEl||!filmeAtivo())return;
       const rect=filmeEl.getBoundingClientRect();
+      if(rect.bottom<=0||rect.top>=innerHeight)return;
       const height=filmeEl.offsetHeight-innerHeight;
       const progress=clamp(-rect.top/height,0,1);
       const frame=Math.round(progress*(TOTAL_FRAMES-1));
       filmeTarget=frame;
       
-      const order=[0,1,-1,2,-2,4,-4,8,-8].map(d=>frame+d).filter(i=>i>=0&&i<TOTAL_FRAMES);
+      descartarAntigos(filmePending, filmeCache, frame, 6);
+      const order=ordem(filmeQueue, frame, [0,1,-1,2,-2,4,-4,8,-8], TOTAL_FRAMES);
       for(const i of order)filmeRequest(i);
       
       if(filmeCache.has(frame))filmeDraw(frame);
@@ -355,9 +406,10 @@
       const keep=[...filmeCache.keys()].sort((a,b)=>Math.abs(a-frame)-Math.abs(b-frame)).slice(0,20);
       for(const i of filmeCache.keys())if(!keep.includes(i))filmeCache.delete(i);
       
+      const visivel=filmeDrawn<0?0:filmeDrawn;
       let capitulo=-1;
       for(const c of CAPITULOS){
-        if(frame>=c.inicio&&frame<=c.fim){capitulo=c.id;break;}
+        if(visivel>=c.inicio&&visivel<=c.fim){capitulo=c.id;break;}
       }
       if(capitulo!==filmeCapituloAtivo){
         filmeCapituloAtivo=capitulo;
@@ -365,28 +417,57 @@
         filmeTrilhoItens.forEach((el,i)=>el.dataset.ativo=String(i===capitulo));
       }
       
-      if(filmeTrilhoPreenchimento)filmeTrilhoPreenchimento.style.setProperty('--trilho-progresso',progress);
+      if(filmeTrilhoPreenchimento)filmeTrilhoPreenchimento.style.setProperty('--trilho-progresso',visivel/(TOTAL_FRAMES-1));
       if(filmeDica&&progress>0.02)filmeDica.classList.add('oculto');
       else if(filmeDica&&progress<=0.02)filmeDica.classList.remove('oculto');
     }
     
-    for(let i=0;i<Math.min(15,TOTAL_FRAMES);i++)filmeRequest(i);
+    function filmeSetup(){
+      cancelAnimationFrame(filmeRaf);filmeRaf=0;
+      if(!filmeAtivo()){
+        filmeGeneration++;
+        for(const img of filmePending.values()){img.onload=img.onerror=null;img.removeAttribute('src');}
+        filmePending.clear();filmeCache.clear();filmeFailed.clear();filmeRetried.clear();
+        filmeQueue.lastTarget=undefined;filmeQueue.direction=1;filmeQueue.fast=false;
+        filmeDrawn=-1;filmeLoaded=0;filmeCapituloAtivo=-1;
+        filmeCanvas.classList.remove('pronto');
+        delete filmeEl.dataset.quadro;
+        filmeCtx.clearRect(0,0,filmeCanvas.width,filmeCanvas.height);
+        if(filmeCarregando){filmeCarregando.removeAttribute('data-pronto');if(filmeCarregandoPct)filmeCarregandoPct.textContent='00';}
+        if(filmeCarregandoPreenchimento)filmeCarregandoPreenchimento.style.setProperty('--carregando-pct',0);
+        if(filmeDica)filmeDica.classList.remove('oculto');
+        if(filmeTrilhoPreenchimento)filmeTrilhoPreenchimento.style.setProperty('--trilho-progresso',0);
+        return;
+      }
+      if(!filmeCache.size&&!filmePending.size)for(let i=0;i<Math.min(FILME_PRELOAD,TOTAL_FRAMES);i++)filmeRequest(i);
+      filmeSchedule();
+    }
     addEventListener('scroll',filmeSchedule,{passive:true});
     addEventListener('resize',()=>{
-      filmeKind=format();
+      const next=format();
+      if(next===filmeKind){filmeSchedule();return;}
+      filmeKind=next;
       filmeGeneration++;
-      filmeCache.clear();
+      for(const img of filmePending.values()){img.onload=img.onerror=null;img.removeAttribute('src');}
       filmePending.clear();
+      filmeCache.clear();
       filmeFailed.clear();
-      filmeDrawn=-1;
+      filmeRetried.clear();
+      filmeQueue.lastTarget=undefined;filmeQueue.direction=1;filmeQueue.fast=false;
+      filmeDrawn=-1;filmeLoaded=0;filmeCapituloAtivo=-1;
       filmeCanvas.classList.remove('pronto');
-      for(let i=0;i<Math.min(15,TOTAL_FRAMES);i++)filmeRequest(i);
+      delete filmeEl.dataset.quadro;
+      if(filmeCarregando){filmeCarregando.removeAttribute('data-pronto');if(filmeCarregandoPct)filmeCarregandoPct.textContent='00';}
+      if(filmeCarregandoPreenchimento)filmeCarregandoPreenchimento.style.setProperty('--carregando-pct',0);
+      if(filmeAtivo())for(let i=0;i<Math.min(FILME_PRELOAD,TOTAL_FRAMES);i++)filmeRequest(i);
       filmeSchedule();
     },{passive:true});
+    reduce.addEventListener('change',filmeSetup);
+    short.addEventListener('change',filmeSetup);
     document.addEventListener('visibilitychange',()=>{
       if(document.hidden){cancelAnimationFrame(filmeRaf);filmeRaf=0;}
       else filmeSchedule();
     });
-    filmeSchedule();
+    filmeSetup();
   }
 })();
